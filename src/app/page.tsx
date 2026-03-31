@@ -11,6 +11,7 @@ import { useDocumentStore } from "@/stores/document-store";
 import { useEditorStore } from "@/stores/editor-store";
 import { exportMarkdown, exportPDF } from "@/lib/export";
 import ToastContainer from "@/components/Toast";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 function getThemeSnapshot(): boolean {
   if (typeof document === "undefined") return false;
@@ -225,10 +226,14 @@ export default function Home() {
         {!isFocusMode && <DocumentSidebar />}
 
         {/* Editor area */}
-        <Editor />
+        <ErrorBoundary>
+          <Editor />
+        </ErrorBoundary>
 
         {/* Panel (slides in from right, between editor and toolbar) */}
-        <PanelContainer />
+        <ErrorBoundary>
+          <PanelContainer />
+        </ErrorBoundary>
 
         {/* Right toolbar */}
         <SideToolbar />

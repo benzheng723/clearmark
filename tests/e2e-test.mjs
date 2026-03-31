@@ -518,7 +518,7 @@ async function testSettings() {
   }
 }
 
-async function testDocumentDelete(docId) {
+async function testDocumentDelete() {
   log("🔍", "测试文档删除...");
 
   // Don't delete — just verify the delete endpoint works

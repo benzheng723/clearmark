@@ -166,6 +166,7 @@ function LibraryTab() {
       if (searchQuery) params.set("q", searchQuery);
       if (sourceFilter) params.set("source_type", sourceFilter);
       const res = await fetch(`/api/knowledge/search?${params}`);
+      if (!res.ok) throw new Error("Knowledge search failed");
       const data = await res.json();
       setItems(data.items || []);
     } catch (error) {
@@ -196,6 +197,7 @@ function LibraryTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ source: ingestSource, config }),
       });
+      if (!res.ok) throw new Error("Ingest request failed");
       const data = await res.json();
       if (data.result) {
         setIngestResult(`+${data.result.added} added, ${data.result.skipped} skipped`);
@@ -501,7 +503,7 @@ export default function KnowledgePanel() {
   const [activeTab, setActiveTab] = useState<TabId>("library");
 
   return (
-    <div className="p-4 space-y-4" role="complementary" aria-label="知识库">
+    <div className="p-4 space-y-4" role="complementary" aria-label="Knowledge base">
       {/* Header */}
       <h3 className="font-semibold text-sm">Knowledge</h3>
 

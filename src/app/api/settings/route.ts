@@ -20,6 +20,19 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "onboarding_completed",
 ]);
 
+const PROVIDER_KEYS = new Set([
+  "completion_provider",
+  "scoring_provider",
+  "embedding_provider",
+]);
+
+const ALLOWED_PROVIDERS = new Set([
+  "dashscope",
+  "deepseek",
+  "zhipu",
+  "openai",
+]);
+
 export const GET = withApiErrorHandler(async () => {
   const db = getDb();
   const rows = db.prepare("SELECT key, value FROM user_settings").all() as SettingRow[];
@@ -50,6 +63,16 @@ export const PUT = withApiErrorHandler(async (request: NextRequest) => {
 
   if (invalidKeys.length > 0) {
     return apiError(`Invalid setting keys: ${invalidKeys.join(", ")}`, 400);
+  }
+
+  // Validate provider values against allowed list
+  for (const [key, value] of entries) {
+    if (PROVIDER_KEYS.has(key) && !ALLOWED_PROVIDERS.has(String(value))) {
+      return apiError(
+        `Invalid provider "${value}" for ${key}. Allowed: ${[...ALLOWED_PROVIDERS].join(", ")}`,
+        400
+      );
+    }
   }
 
   const db = getDb();

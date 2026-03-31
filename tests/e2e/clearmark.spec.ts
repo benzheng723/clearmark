@@ -61,7 +61,7 @@ test.describe("ClearMark Editor", () => {
     // (the copilot section is conditionally rendered)
     const issueIndicator = page.locator("text=/\\d+ Issues?/");
     // Either it's hidden or shows 0
-    const isVisible = await issueIndicator.isVisible().catch(() => false);
+    await issueIndicator.isVisible().catch(() => false);
     // Toggle back on
     await copilotBtn.click();
     await page.waitForTimeout(300);
@@ -98,7 +98,7 @@ test.describe("Document Management", () => {
     // Check for unsaved indicator
     const unsaved = page.locator("text=Unsaved");
     // Should appear (might auto-save quickly)
-    const appeared = await unsaved.isVisible({ timeout: 2000 }).catch(() => false);
+    await unsaved.isVisible({ timeout: 2000 }).catch(() => false);
     // Either we caught it or it auto-saved - both are valid
     expect(true).toBe(true);
   });

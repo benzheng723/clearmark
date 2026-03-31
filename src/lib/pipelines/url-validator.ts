@@ -78,6 +78,38 @@ function isPrivateIPv6(ip: string): boolean {
 }
 
 /**
+ * Convert a decimal IP (e.g. "2130706433") to dotted-decimal (e.g. "127.0.0.1").
+ * Returns null if not a valid decimal IP.
+ */
+function decimalToIPv4(host: string): string | null {
+  if (!/^\d+$/.test(host)) return null;
+  const num = Number(host);
+  if (!Number.isFinite(num) || num < 0 || num > 0xffffffff) return null;
+  return [
+    (num >>> 24) & 0xff,
+    (num >>> 16) & 0xff,
+    (num >>> 8) & 0xff,
+    num & 0xff,
+  ].join(".");
+}
+
+/**
+ * Convert a hexadecimal IP (e.g. "0x7f000001") to dotted-decimal (e.g. "127.0.0.1").
+ * Returns null if not a valid hex IP.
+ */
+function hexToIPv4(host: string): string | null {
+  if (!/^0x[0-9a-f]+$/i.test(host)) return null;
+  const num = parseInt(host, 16);
+  if (!Number.isFinite(num) || num < 0 || num > 0xffffffff) return null;
+  return [
+    (num >>> 24) & 0xff,
+    (num >>> 16) & 0xff,
+    (num >>> 8) & 0xff,
+    num & 0xff,
+  ].join(".");
+}
+
+/**
  * Validates that the given URL does not target internal/private network addresses.
  * Throws an error if the URL is considered unsafe (SSRF risk).
  *
@@ -106,6 +138,18 @@ export function validateExternalUrl(url: string): void {
 
   // Strip IPv6 brackets if present (URL parser already does this, but be safe)
   const cleanHost = hostname.replace(/^\[|\]$/g, "");
+
+  // Check decimal IP notation (e.g. 2130706433 = 127.0.0.1)
+  const decimalIP = decimalToIPv4(cleanHost);
+  if (decimalIP && isPrivateIPv4(decimalIP)) {
+    throw new Error("Requests to internal addresses are not allowed");
+  }
+
+  // Check hexadecimal IP notation (e.g. 0x7f000001 = 127.0.0.1)
+  const hexIP = hexToIPv4(cleanHost);
+  if (hexIP && isPrivateIPv4(hexIP)) {
+    throw new Error("Requests to internal addresses are not allowed");
+  }
 
   // Check IPv4 private ranges
   if (isPrivateIPv4(cleanHost)) {

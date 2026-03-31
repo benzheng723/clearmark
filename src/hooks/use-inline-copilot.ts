@@ -287,8 +287,6 @@ export function useInlineCopilot(editor: Editor | null) {
       }
     });
 
-    console.log(`[Copilot] Full scan: ${paragraphs.length} paragraphs`);
-
     // Analyze paragraphs sequentially to avoid overwhelming the API
     for (const para of paragraphs) {
       if (controller.signal.aborted) break;

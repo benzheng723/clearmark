@@ -55,7 +55,7 @@ export default function ToastContainer() {
           <button
             onClick={() => removeToast(toast.id)}
             style={{ background: "none", border: "none", color: "var(--muted-foreground)", cursor: "pointer", fontSize: 16, padding: 0, lineHeight: 1 }}
-            aria-label="关闭通知"
+            aria-label="Close notification"
           >
             {"\u00d7"}
           </button>

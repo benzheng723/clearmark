@@ -80,4 +80,24 @@ describe("validateExternalUrl", () => {
   it("blocks IPv6 all-zeros (::)", () => {
     expect(() => validateExternalUrl("http://[::]/")).toThrow("internal addresses");
   });
+
+  it("blocks decimal IP notation (e.g. 2130706433 = 127.0.0.1)", () => {
+    // 127.0.0.1 = 2130706433
+    expect(() => validateExternalUrl("http://2130706433/")).toThrow("internal addresses");
+    // 10.0.0.1 = 167772161
+    expect(() => validateExternalUrl("http://167772161/")).toThrow("internal addresses");
+    // 192.168.1.1 = 3232235777
+    expect(() => validateExternalUrl("http://3232235777/")).toThrow("internal addresses");
+  });
+
+  it("blocks hexadecimal IP notation (e.g. 0x7f000001 = 127.0.0.1)", () => {
+    expect(() => validateExternalUrl("http://0x7f000001/")).toThrow("internal addresses");
+    // 10.0.0.1 = 0x0a000001
+    expect(() => validateExternalUrl("http://0x0a000001/")).toThrow("internal addresses");
+  });
+
+  it("allows valid decimal/hex that resolve to public IPs", () => {
+    // 8.8.8.8 = 134744072
+    expect(() => validateExternalUrl("http://134744072/")).not.toThrow();
+  });
 });

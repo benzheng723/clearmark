@@ -84,11 +84,12 @@ export default function SettingsPanel() {
     setSaving(true);
     setSaved(false);
     try {
-      await fetch("/api/settings", {
+      const res = await fetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ settings }),
       });
+      if (!res.ok) throw new Error("Failed to save settings");
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
@@ -127,7 +128,7 @@ export default function SettingsPanel() {
   const scoringModels = MODELS[settings.scoring_provider] || [];
 
   return (
-    <div className="p-4 space-y-6" role="complementary" aria-label="设置">
+    <div className="p-4 space-y-6" role="complementary" aria-label="Settings">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-sm">Settings</h3>
         <button

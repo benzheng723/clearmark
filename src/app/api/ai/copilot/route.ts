@@ -109,15 +109,9 @@ export const POST = withRateLimit(withApiErrorHandler(async (request: NextReques
   for (const issue of rawIssues) {
     const fixed = validateAndFixIssue(issue, paragraphText);
     if (fixed) {
-      const wasAdjusted = fixed.range.from !== issue.range.from || fixed.range.to !== issue.range.to;
-      console.log(`[Copilot]   ${fixed.type} [${fixed.range.from}-${fixed.range.to}]${wasAdjusted ? " (adjusted)" : ""} "${fixed.originalText.slice(0, 30)}"`);
       issues.push(fixed);
-    } else {
-      console.log(`[Copilot]   DROPPED ${issue.type} - originalText not found: "${issue.originalText?.slice(0, 30)}"`);
     }
   }
-
-  console.log(`[Copilot] Result: ${rawIssues.length} raw -> ${issues.length} valid`);
 
   return NextResponse.json({ issues });
 }));

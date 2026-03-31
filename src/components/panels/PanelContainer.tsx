@@ -65,7 +65,7 @@ export default function PanelContainer() {
       {/* Close button */}
       <button
         onClick={closePanel}
-        aria-label="关闭面板"
+        aria-label="Close panel"
         style={{
           position: "absolute",
           top: 8,

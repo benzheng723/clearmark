@@ -20,8 +20,10 @@ export function useAutoSave() {
         let onboardingCompleted = false;
         try {
           const settingsRes = await fetch("/api/settings");
-          const settingsData = await settingsRes.json();
-          onboardingCompleted = settingsData.settings?.onboarding_completed === "true";
+          if (settingsRes.ok) {
+            const settingsData = await settingsRes.json();
+            onboardingCompleted = settingsData.settings?.onboarding_completed === "true";
+          }
         } catch {
           // Settings fetch failed, continue without onboarding check
         }

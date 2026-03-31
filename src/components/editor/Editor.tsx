@@ -181,7 +181,7 @@ export default function Editor() {
       attributes: {
         class: "tiptap prose-editor",
         role: "textbox",
-        "aria-label": "Markdown 编辑器",
+        "aria-label": "Markdown editor",
         "aria-multiline": "true",
       },
     },

@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 60000,
   expect: { timeout: 10000 },
-  fullyParallel: false,
+  fullyParallel: true,
   retries: 1,
   use: {
     baseURL: "http://localhost:3000",
@@ -21,6 +21,10 @@ export default defineConfig({
     {
       name: "chromium",
       use: { browserName: "chromium" },
+    },
+    {
+      name: "webkit",
+      use: { browserName: "webkit" },
     },
   ],
 });

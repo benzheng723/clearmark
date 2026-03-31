@@ -36,6 +36,7 @@ export default function HistoryPanel() {
     setIsLoading(true);
     try {
       const res = await fetch(`/api/documents/${documentId}/history`);
+      if (!res.ok) throw new Error("Failed to fetch history");
       const data = await res.json();
       setSnapshots(data.snapshots || []);
     } catch (error) {
@@ -53,11 +54,12 @@ export default function HistoryPanel() {
   const handleCreateSnapshot = useCallback(async () => {
     if (!documentId) return;
     try {
-      await fetch(`/api/documents/${documentId}/snapshot`, {
+      const snapshotRes = await fetch(`/api/documents/${documentId}/snapshot`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "manual" }),
       });
+      if (!snapshotRes.ok) throw new Error("Failed to create snapshot");
       fetchHistory();
     } catch (error) {
       console.error("Failed to create snapshot:", error);
@@ -120,7 +122,7 @@ export default function HistoryPanel() {
   );
 
   return (
-    <div className="p-4 space-y-4" role="complementary" aria-label="版本历史">
+    <div className="p-4 space-y-4" role="complementary" aria-label="Version history">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-sm">Version History</h3>

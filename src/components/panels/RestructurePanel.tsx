@@ -70,7 +70,7 @@ export default function RestructurePanel() {
   };
 
   return (
-    <div className="p-4 space-y-4" role="complementary" aria-label="智能重构">
+    <div className="p-4 space-y-4" role="complementary" aria-label="Restructure">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-sm">Smart Restructure</h3>
         <button

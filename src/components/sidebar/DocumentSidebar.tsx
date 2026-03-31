@@ -89,7 +89,7 @@ function DocumentRow({
             : "text-muted-foreground hover:text-foreground hover:bg-muted"
         )}
         title={confirmDelete ? "Click again to confirm" : "Delete"}
-        aria-label={confirmDelete ? "确认删除" : "删除文档"}
+        aria-label={confirmDelete ? "Confirm delete" : "Delete document"}
       >
         <svg
           width="12"
@@ -190,6 +190,8 @@ export default function DocumentSidebar() {
             title,
             wordCount: state.wordCount,
           }),
+        }).then((res) => {
+          if (!res.ok) throw new Error("Failed to save document");
         });
         state.markSaved();
       } catch (error) {
@@ -227,7 +229,7 @@ export default function DocumentSidebar() {
       }}
       data-toolbar
       role="navigation"
-      aria-label="文档导航"
+      aria-label="Document navigation"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b" style={{ borderColor: "var(--toolbar-border)" }}>
@@ -237,8 +239,8 @@ export default function DocumentSidebar() {
         <button
           onClick={handleCreateNew}
           className="w-6 h-6 flex items-center justify-center rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-          title="新建文档"
-          aria-label="新建文档"
+          title="New document"
+          aria-label="New document"
         >
           <svg
             width="14"
