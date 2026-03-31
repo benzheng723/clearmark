@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useCallback } from "react";
+
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
@@ -29,6 +31,55 @@ export default function ConfirmDialog({
   onCancel,
   altAction,
 }: ConfirmDialogProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelBtnRef = useRef<HTMLButtonElement>(null);
+
+  // Focus trap and Escape key handling
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onCancel();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    },
+    [onCancel]
+  );
+
+  useEffect(() => {
+    if (!open) return;
+
+    // Auto-focus cancel button when dialog opens
+    requestAnimationFrame(() => {
+      cancelBtnRef.current?.focus();
+    });
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
+  }, [open, handleKeyDown]);
+
   if (!open) return null;
 
   const confirmColor =
@@ -57,6 +108,7 @@ export default function ConfirmDialog({
       onClick={onCancel}
     >
       <div
+        ref={dialogRef}
         style={{
           background: "var(--bg-primary)",
           border: "1px solid var(--border)",
@@ -111,6 +163,7 @@ export default function ConfirmDialog({
           }}
         >
           <button
+            ref={cancelBtnRef}
             onClick={onCancel}
             style={{
               padding: "8px 16px",

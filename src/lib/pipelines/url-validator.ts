@@ -3,6 +3,7 @@
  */
 
 const PRIVATE_HOSTNAMES = new Set(["localhost"]);
+const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
 
 /**
  * Check whether an IPv4 address belongs to a private/reserved range.
@@ -42,6 +43,26 @@ function isPrivateIPv6(ip: string): boolean {
     return true;
   }
 
+  // :: (all-zeros, unspecified address)
+  if (normalized === "::" || normalized === "0000:0000:0000:0000:0000:0000:0000:0000") {
+    return true;
+  }
+
+  // ::ffff:x.x.x.x (IPv4-mapped IPv6, dotted-decimal form)
+  const v4MappedMatch = normalized.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4MappedMatch) {
+    return isPrivateIPv4(v4MappedMatch[1]);
+  }
+
+  // ::ffff:HHHH:HHHH (IPv4-mapped IPv6, hex form — Node.js URL parser output)
+  const v4MappedHexMatch = normalized.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (v4MappedHexMatch) {
+    const hi = parseInt(v4MappedHexMatch[1], 16);
+    const lo = parseInt(v4MappedHexMatch[2], 16);
+    const ip = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+    return isPrivateIPv4(ip);
+  }
+
   // fc00::/7 (unique local addresses: fc00:: - fdff::)
   if (normalized.startsWith("fc") || normalized.startsWith("fd")) {
     return true;
@@ -72,6 +93,11 @@ export function validateExternalUrl(url: string): void {
   }
 
   const hostname = parsed.hostname.toLowerCase();
+
+  // Only allow http: and https: protocols
+  if (!ALLOWED_PROTOCOLS.has(parsed.protocol)) {
+    throw new Error("Only http and https protocols are allowed");
+  }
 
   // Check known private hostnames
   if (PRIVATE_HOSTNAMES.has(hostname)) {

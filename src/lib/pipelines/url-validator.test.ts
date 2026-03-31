@@ -63,4 +63,21 @@ describe("validateExternalUrl", () => {
     expect(() => validateExternalUrl("not-a-url")).toThrow("Invalid URL");
     expect(() => validateExternalUrl("")).toThrow("Invalid URL");
   });
+
+  it("blocks non-http/https protocols", () => {
+    expect(() => validateExternalUrl("file:///etc/passwd")).toThrow("Only http and https");
+    expect(() => validateExternalUrl("gopher://evil.com/")).toThrow("Only http and https");
+    expect(() => validateExternalUrl("ftp://files.example.com/")).toThrow("Only http and https");
+    expect(() => validateExternalUrl("data:text/html,<h1>hi</h1>")).toThrow("Only http and https");
+  });
+
+  it("blocks IPv4-mapped IPv6 addresses", () => {
+    expect(() => validateExternalUrl("http://[::ffff:127.0.0.1]/")).toThrow("internal addresses");
+    expect(() => validateExternalUrl("http://[::ffff:10.0.0.1]/")).toThrow("internal addresses");
+    expect(() => validateExternalUrl("http://[::ffff:192.168.1.1]/")).toThrow("internal addresses");
+  });
+
+  it("blocks IPv6 all-zeros (::)", () => {
+    expect(() => validateExternalUrl("http://[::]/")).toThrow("internal addresses");
+  });
 });

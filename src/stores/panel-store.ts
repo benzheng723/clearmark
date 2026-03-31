@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type PanelType = "score" | "challenge" | "restructure" | "knowledge" | "history" | "settings" | null;
+export type PanelType = "score" | "restructure" | "knowledge" | "history" | "settings" | null;
 
 interface PanelState {
   activePanel: PanelType;

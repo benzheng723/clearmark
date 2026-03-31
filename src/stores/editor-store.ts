@@ -55,6 +55,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   loadDocumentById: async (id: string) => {
     try {
       const res = await fetch(`/api/documents/${id}`);
+      if (!res.ok) throw new Error("Failed to load document");
       const data = await res.json();
       if (data.document) {
         const content = data.document.content;

@@ -18,7 +18,7 @@ export async function fetchArxivPapers(
     .map((k) => `all:${encodeURIComponent(k.trim())}`)
     .join("+AND+");
 
-  const url = `http://export.arxiv.org/api/query?search_query=${query}&start=0&max_results=${maxResults}&sortBy=submittedDate&sortOrder=descending`;
+  const url = `https://export.arxiv.org/api/query?search_query=${query}&start=0&max_results=${maxResults}&sortBy=submittedDate&sortOrder=descending`;
 
   const response = await fetch(url);
   if (!response.ok) {

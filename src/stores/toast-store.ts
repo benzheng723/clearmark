@@ -25,9 +25,11 @@ export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
   addToast: (toast) => {
     const id = `toast-${++toastCounter}`;
-    set((state) => ({
-      toasts: [...state.toasts, { ...toast, id }],
-    }));
+    set((state) => {
+      const updated = [...state.toasts, { ...toast, id }];
+      // Keep at most 5 toasts, remove oldest if exceeded
+      return { toasts: updated.length > 5 ? updated.slice(-5) : updated };
+    });
     // Auto-remove after duration
     const duration = toast.duration ?? (toast.type === "error" ? 5000 : 3000);
     setTimeout(() => {

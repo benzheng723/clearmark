@@ -43,6 +43,16 @@ export function createRateLimiter(
         timestamps.shift();
       }
 
+      // Clean up stale empty keys to prevent memory leak
+      if (timestamps.length === 0 && windows.size > 10) {
+        for (const [k, v] of windows) {
+          if (v.length === 0) windows.delete(k);
+        }
+        // Re-create entry for current key
+        timestamps = [];
+        windows.set(key, timestamps);
+      }
+
       if (timestamps.length >= maxRequests) {
         // Calculate how long until the earliest request in the window expires
         const oldestInWindow = timestamps[0];

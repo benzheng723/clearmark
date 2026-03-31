@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAIClient, getScoringModel, getScoringProvider } from "@/lib/ai/client";
 import { COPILOT_SYSTEM_PROMPT, buildCopilotPrompt } from "@/lib/ai/prompts";
 import type { CopilotApiIssue, CopilotIssueType } from "@/types/copilot";
-import { apiError } from "@/lib/api-response";
+import { apiError, withApiErrorHandler, withRateLimit } from "@/lib/api-response";
 
 const VALID_TYPES: CopilotIssueType[] = ["expression", "structure", "content", "logic"];
 
@@ -55,85 +55,69 @@ function validateAndFixIssue(
   };
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withRateLimit(withApiErrorHandler(async (request: NextRequest) => {
+  let body;
   try {
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return apiError("Invalid request body", 400);
-    }
-
-    const { paragraphText, contextBefore, contextAfter } = body;
-
-    if (!paragraphText?.trim() || paragraphText.trim().length < 5) {
-      return apiError("Paragraph text too short", 400);
-    }
-
-    const client = getAIClient(getScoringProvider());
-    const model = getScoringModel();
-
-    const response = await client.chat.completions.create({
-      model,
-      messages: [
-        { role: "system", content: COPILOT_SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: buildCopilotPrompt(
-            paragraphText,
-            contextBefore || "",
-            contextAfter || ""
-          ),
-        },
-      ],
-      temperature: 0.3,
-      max_tokens: 2000,
-    });
-
-    const responseText = response.choices[0]?.message?.content || "";
-
-    let result;
-    try {
-      const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
-      const jsonStr = jsonMatch ? jsonMatch[1].trim() : responseText.trim();
-      result = JSON.parse(jsonStr);
-    } catch {
-      return apiError("Failed to parse copilot response", 500);
-    }
-
-    const rawIssues: CopilotApiIssue[] = Array.isArray(result.issues)
-      ? result.issues
-      : [];
-
-    // Validate and auto-correct character offsets
-    const issues: CopilotApiIssue[] = [];
-    for (const issue of rawIssues) {
-      const fixed = validateAndFixIssue(issue, paragraphText);
-      if (fixed) {
-        const wasAdjusted = fixed.range.from !== issue.range.from || fixed.range.to !== issue.range.to;
-        console.log(`[Copilot]   ${fixed.type} [${fixed.range.from}-${fixed.range.to}]${wasAdjusted ? " (adjusted)" : ""} "${fixed.originalText.slice(0, 30)}"`);
-        issues.push(fixed);
-      } else {
-        console.log(`[Copilot]   DROPPED ${issue.type} - originalText not found: "${issue.originalText?.slice(0, 30)}"`);
-      }
-    }
-
-    console.log(`[Copilot] Result: ${rawIssues.length} raw -> ${issues.length} valid`);
-
-    return NextResponse.json({ issues });
-  } catch (error) {
-    console.error("Copilot API error:", error);
-    const errMsg = error instanceof Error ? error.message : String(error);
-
-    if (errMsg.includes("401") || errMsg.includes("Incorrect API key") || errMsg.includes("Unauthorized")) {
-      return apiError("AI provider authentication failed. Please check your API key in Settings.", 401, {
-        code: "AI_AUTH_FAILED",
-      });
-    }
-    if (errMsg.includes("429") || errMsg.includes("rate limit")) {
-      return apiError("Rate limit exceeded. Please try again later.", 429, { code: "AI_RATE_LIMITED" });
-    }
-
-    return apiError(error instanceof Error ? error.message : "Analysis failed", 500);
+    body = await request.json();
+  } catch {
+    return apiError("Invalid request body", 400);
   }
-}
+
+  const { paragraphText, contextBefore, contextAfter } = body;
+
+  if (!paragraphText?.trim() || paragraphText.trim().length < 5) {
+    return apiError("Paragraph text too short", 400);
+  }
+
+  const client = getAIClient(getScoringProvider());
+  const model = getScoringModel();
+
+  const response = await client.chat.completions.create({
+    model,
+    messages: [
+      { role: "system", content: COPILOT_SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: buildCopilotPrompt(
+          paragraphText,
+          contextBefore || "",
+          contextAfter || ""
+        ),
+      },
+    ],
+    temperature: 0.3,
+    max_tokens: 2000,
+  });
+
+  const responseText = response.choices[0]?.message?.content || "";
+
+  let result;
+  try {
+    const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
+    const jsonStr = jsonMatch ? jsonMatch[1].trim() : responseText.trim();
+    result = JSON.parse(jsonStr);
+  } catch {
+    return apiError("Failed to parse copilot response", 500);
+  }
+
+  const rawIssues: CopilotApiIssue[] = Array.isArray(result.issues)
+    ? result.issues
+    : [];
+
+  // Validate and auto-correct character offsets
+  const issues: CopilotApiIssue[] = [];
+  for (const issue of rawIssues) {
+    const fixed = validateAndFixIssue(issue, paragraphText);
+    if (fixed) {
+      const wasAdjusted = fixed.range.from !== issue.range.from || fixed.range.to !== issue.range.to;
+      console.log(`[Copilot]   ${fixed.type} [${fixed.range.from}-${fixed.range.to}]${wasAdjusted ? " (adjusted)" : ""} "${fixed.originalText.slice(0, 30)}"`);
+      issues.push(fixed);
+    } else {
+      console.log(`[Copilot]   DROPPED ${issue.type} - originalText not found: "${issue.originalText?.slice(0, 30)}"`);
+    }
+  }
+
+  console.log(`[Copilot] Result: ${rawIssues.length} raw -> ${issues.length} valid`);
+
+  return NextResponse.json({ issues });
+}));

@@ -51,6 +51,7 @@ export const useDocumentStore = create<DocumentListState>((set, get) => ({
       params.set("limit", "50");
 
       const res = await fetch(`/api/documents?${params}`);
+      if (!res.ok) throw new Error("Failed to fetch documents");
       const data = await res.json();
       // Filter out documents that are pending deletion
       const { pendingDeletions } = get();
@@ -75,6 +76,7 @@ export const useDocumentStore = create<DocumentListState>((set, get) => ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: "", content: "" }),
       });
+      if (!res.ok) throw new Error("Failed to create document");
       const data = await res.json();
       if (data.document?.id) {
         await get().fetchDocuments();
@@ -106,7 +108,8 @@ export const useDocumentStore = create<DocumentListState>((set, get) => ({
       const timer = setTimeout(async () => {
         if (cancelled) return;
         try {
-          await fetch(`/api/documents/${id}`, { method: "DELETE" });
+          const delRes = await fetch(`/api/documents/${id}`, { method: "DELETE" });
+          if (!delRes.ok) console.error("Delete request failed:", delRes.status);
         } catch (error) {
           console.error("Failed to permanently delete document:", error);
         }

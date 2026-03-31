@@ -1,63 +1,47 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAIClient, getScoringModel, getScoringProvider } from "@/lib/ai/client";
 import { RESTRUCTURE_SYSTEM_PROMPT } from "@/lib/ai/prompts";
-import { apiError } from "@/lib/api-response";
+import { apiError, withApiErrorHandler, withRateLimit } from "@/lib/api-response";
 
-export async function POST(request: NextRequest) {
+export const POST = withRateLimit(withApiErrorHandler(async (request: NextRequest) => {
+  let body;
   try {
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return apiError("Invalid request body", 400);
-    }
-    const { content } = body;
-
-    if (!content?.trim()) {
-      return apiError("No content to analyze", 400);
-    }
-
-    const client = getAIClient(getScoringProvider());
-    const model = getScoringModel();
-
-    const response = await client.chat.completions.create({
-      model,
-      messages: [
-        { role: "system", content: RESTRUCTURE_SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: `Analyze this document for structural issues:\n\n${content.slice(0, 8000)}`,
-        },
-      ],
-      temperature: 0.3,
-      max_tokens: 3000,
-    });
-
-    const responseText = response.choices[0]?.message?.content || "";
-
-    let result;
-    try {
-      const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
-      const jsonStr = jsonMatch ? jsonMatch[1].trim() : responseText.trim();
-      result = JSON.parse(jsonStr);
-    } catch {
-      return apiError("Failed to parse restructure response", 500);
-    }
-
-    return NextResponse.json({ result });
-  } catch (error) {
-    console.error("Restructure API error:", error);
-    const errMsg = error instanceof Error ? error.message : String(error);
-
-    if (errMsg.includes("401") || errMsg.includes("Incorrect API key") || errMsg.includes("Unauthorized")) {
-      return apiError("AI provider authentication failed. Please check your API key in Settings.", 401, {
-        code: "AI_AUTH_FAILED",
-      });
-    }
-    if (errMsg.includes("429") || errMsg.includes("rate limit")) {
-      return apiError("Rate limit exceeded. Please try again later.", 429, { code: "AI_RATE_LIMITED" });
-    }
-
-    return apiError(error instanceof Error ? error.message : "Analysis failed", 500);
+    body = await request.json();
+  } catch {
+    return apiError("Invalid request body", 400);
   }
-}
+  const { content } = body;
+
+  if (!content?.trim()) {
+    return apiError("No content to analyze", 400);
+  }
+
+  const client = getAIClient(getScoringProvider());
+  const model = getScoringModel();
+
+  const response = await client.chat.completions.create({
+    model,
+    messages: [
+      { role: "system", content: RESTRUCTURE_SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: `Analyze this document for structural issues:\n\n${content.slice(0, 8000)}`,
+      },
+    ],
+    temperature: 0.3,
+    max_tokens: 3000,
+  });
+
+  const responseText = response.choices[0]?.message?.content || "";
+
+  let result;
+  try {
+    const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
+    const jsonStr = jsonMatch ? jsonMatch[1].trim() : responseText.trim();
+    result = JSON.parse(jsonStr);
+  } catch {
+    return apiError("Failed to parse restructure response", 500);
+  }
+
+  return NextResponse.json({ result });
+}));

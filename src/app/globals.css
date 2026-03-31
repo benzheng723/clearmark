@@ -35,27 +35,6 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --muted: #1a1a1a;
-    --muted-foreground: #a3a3a3;
-    --border: #2a2a2a;
-    --accent: #60a5fa;
-    --accent-light: #1e293b;
-    --panel-bg: #111111;
-    --toolbar-bg: #111111;
-    --toolbar-border: #262626;
-    --ghost: #6b7280;
-    --bg-primary: #1a1a2e;
-    --bg-secondary: #16213e;
-    --text-primary: #ededed;
-    --text-secondary: #a3a3a3;
-    --text-tertiary: #737373;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
@@ -323,18 +302,6 @@ body {
   color: #f87171;
 }
 
-@media (prefers-color-scheme: dark) {
-  .diff-added {
-    background: rgba(34, 197, 94, 0.15);
-    color: #4ade80;
-  }
-
-  .diff-removed {
-    background: rgba(239, 68, 68, 0.15);
-    color: #f87171;
-  }
-}
-
 /* Native macOS app - traffic light padding & window drag */
 .native-mac .app-header {
   padding-left: 78px;
@@ -453,24 +420,6 @@ body {
   text-decoration-color: #fbbf24;
 }
 
-@media (prefers-color-scheme: dark) {
-  .copilot-issue--expression {
-    text-decoration-color: #60a5fa;
-  }
-
-  .copilot-issue--structure {
-    text-decoration-color: #a78bfa;
-  }
-
-  .copilot-issue--content {
-    text-decoration-color: #4ade80;
-  }
-
-  .copilot-issue--logic {
-    text-decoration-color: #fbbf24;
-  }
-}
-
 /* Copilot tooltip */
 .copilot-tooltip {
   padding: 10px 12px;
@@ -486,12 +435,6 @@ body {
 
 .dark .copilot-tooltip {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-}
-
-@media (prefers-color-scheme: dark) {
-  .copilot-tooltip {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  }
 }
 
 .copilot-tooltip__type {
@@ -543,28 +486,6 @@ body {
 .dark .copilot-tooltip__type--logic {
   color: #fcd34d;
   background: rgba(251, 191, 36, 0.15);
-}
-
-@media (prefers-color-scheme: dark) {
-  .copilot-tooltip__type--expression {
-    color: #93c5fd;
-    background: rgba(96, 165, 250, 0.15);
-  }
-
-  .copilot-tooltip__type--structure {
-    color: #c4b5fd;
-    background: rgba(167, 139, 250, 0.15);
-  }
-
-  .copilot-tooltip__type--content {
-    color: #86efac;
-    background: rgba(74, 222, 128, 0.15);
-  }
-
-  .copilot-tooltip__type--logic {
-    color: #fcd34d;
-    background: rgba(251, 191, 36, 0.15);
-  }
 }
 
 .copilot-tooltip__explanation {
