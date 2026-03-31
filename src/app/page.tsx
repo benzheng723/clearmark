@@ -7,6 +7,9 @@ import StatusBar from "@/components/toolbar/StatusBar";
 import PanelContainer from "@/components/panels/PanelContainer";
 import DocumentSidebar from "@/components/sidebar/DocumentSidebar";
 import { usePanelStore } from "@/stores/panel-store";
+import { useDocumentStore } from "@/stores/document-store";
+import { useEditorStore } from "@/stores/editor-store";
+import { exportMarkdown, exportPDF } from "@/lib/export";
 import ToastContainer from "@/components/Toast";
 
 function getThemeSnapshot(): boolean {
@@ -131,7 +134,35 @@ function FocusModeHint() {
 }
 
 export default function Home() {
-  const { isFocusMode, togglePanel } = usePanelStore();
+  const { isFocusMode, togglePanel, toggleFocusMode } = usePanelStore();
+
+  // #2: Listen for macOS native menu actions dispatched from WKWebView
+  useEffect(() => {
+    const handleMenuAction = (e: Event) => {
+      const action = (e as CustomEvent).detail?.action;
+      switch (action) {
+        case "new-document":
+          useDocumentStore.getState().createNewDocument();
+          break;
+        case "export-markdown": {
+          const { content, title } = useEditorStore.getState();
+          exportMarkdown(content, title);
+          break;
+        }
+        case "export-pdf":
+          exportPDF();
+          break;
+        case "toggle-sidebar":
+          toggleFocusMode();
+          break;
+        case "show-help":
+          togglePanel("settings");
+          break;
+      }
+    };
+    window.addEventListener("menu-action", handleMenuAction);
+    return () => window.removeEventListener("menu-action", handleMenuAction);
+  }, [togglePanel, toggleFocusMode]);
 
   return (
     <div className="h-full flex flex-col">

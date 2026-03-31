@@ -46,6 +46,8 @@ export function getAIClient(provider?: ProviderName): OpenAI {
   const client = new OpenAI({
     apiKey: config.apiKey,
     baseURL: config.baseURL,
+    timeout: 30_000,
+    maxRetries: 1,
   });
 
   clientCache.set(cacheKey, client);

@@ -162,7 +162,7 @@ export default function ScorePanel() {
   }, [content, isScoring, setScore, setScoring]);
 
   return (
-    <div className="p-4 space-y-6" role="complementary" aria-label="文章评分">
+    <div className="p-4 space-y-6" role="complementary" aria-label="文档评分">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-sm">Document Score</h3>

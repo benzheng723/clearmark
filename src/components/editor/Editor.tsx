@@ -340,8 +340,8 @@ export default function Editor() {
         return;
       }
 
-      // Cmd+Shift+S - Toggle score panel
-      if (mod && e.shiftKey && e.key === "S") {
+      // Cmd+Shift+J - Toggle score panel
+      if (mod && e.shiftKey && e.key === "J") {
         e.preventDefault();
         usePanelStore.getState().togglePanel("score");
         return;

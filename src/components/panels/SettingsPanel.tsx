@@ -67,7 +67,10 @@ export default function SettingsPanel() {
 
   useEffect(() => {
     fetch("/api/settings")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch settings");
+        return res.json();
+      })
       .then((data) => {
         if (data.settings) {
           setSettings((prev) => ({ ...prev, ...data.settings }));

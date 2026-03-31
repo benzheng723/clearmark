@@ -237,7 +237,7 @@ export default function DocumentSidebar() {
         <button
           onClick={handleCreateNew}
           className="w-6 h-6 flex items-center justify-center rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-          title="New document"
+          title="新建文档"
           aria-label="新建文档"
         >
           <svg

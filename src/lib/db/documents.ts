@@ -104,7 +104,7 @@ export function listDocuments(
   if (filters?.search && isFtsAvailable()) {
     try {
       const ftsQuery = filters.search
-        .replace(/['"]/g, "")
+        .replace(/[^a-zA-Z0-9\u4e00-\u9fff\s]/g, "")
         .trim();
 
       if (ftsQuery) {

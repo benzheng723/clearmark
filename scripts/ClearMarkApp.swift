@@ -116,7 +116,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.title = "ClearMark"
-        window.backgroundColor = NSColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1.0)
+        window.backgroundColor = NSColor.windowBackgroundColor
         window.minSize = NSSize(width: 800, height: 500)
         window.setFrameAutosaveName("ClearMarkMainWindow")
         window.isReleasedWhenClosed = false
@@ -128,7 +128,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
         // WKWebView setup
         let config = WKWebViewConfiguration()
+        #if DEBUG
         config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+        #endif
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
@@ -158,7 +160,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let container = NSView(frame: window.contentView!.bounds)
         container.autoresizingMask = [.width, .height]
         container.wantsLayer = true
-        container.layer?.backgroundColor = NSColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1.0).cgColor
+        container.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
 
         let spinner = NSProgressIndicator(frame: NSRect(x: 0, y: 0, width: 32, height: 32))
         spinner.style = .spinning
@@ -429,8 +431,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
         // View menu
         let viewMenu = NSMenu(title: "View")
-        let toggleSidebarItem = viewMenu.addItem(withTitle: "Toggle Sidebar", action: #selector(toggleSidebar(_:)), keyEquivalent: "s")
-        toggleSidebarItem.keyEquivalentModifierMask = [.command, .shift]
+        let toggleSidebarItem = viewMenu.addItem(withTitle: "Toggle Sidebar", action: #selector(toggleSidebar(_:)), keyEquivalent: "\\")
+        toggleSidebarItem.keyEquivalentModifierMask = [.command]
         toggleSidebarItem.target = self
         viewMenu.addItem(.separator())
         let actualSizeItem = viewMenu.addItem(withTitle: "Actual Size", action: #selector(resetZoom(_:)), keyEquivalent: "0")

@@ -120,7 +120,7 @@ export default function HistoryPanel() {
   );
 
   return (
-    <div className="p-4 space-y-4" role="complementary" aria-label="历史版本">
+    <div className="p-4 space-y-4" role="complementary" aria-label="版本历史">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-sm">Version History</h3>

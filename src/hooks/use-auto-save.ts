@@ -28,6 +28,7 @@ export function useAutoSave() {
 
         // Try to load the latest document
         const res = await fetch("/api/documents?latest=true");
+        if (!res.ok) throw new Error("Failed to fetch latest document");
         const data = await res.json();
 
         if (!onboardingCompleted && !data.document) {
@@ -64,6 +65,7 @@ export function useAutoSave() {
               content: welcomeContent,
             }),
           });
+          if (!createRes.ok) throw new Error("Failed to create welcome document");
           const createData = await createRes.json();
           if (createData.document?.id) {
             setDocumentId(createData.document.id);
@@ -99,6 +101,7 @@ export function useAutoSave() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title: "", content: "" }),
           });
+          if (!createRes.ok) throw new Error("Failed to create document");
           const createData = await createRes.json();
           setDocumentId(createData.document.id);
         }
@@ -158,6 +161,17 @@ export function useAutoSave() {
       }
     };
   }, [isDirty, content, documentId, save]);
+
+  // Warn user before closing with unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (useEditorStore.getState().isDirty) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, []);
 
   return { save, documentId };
 }

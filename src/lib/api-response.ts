@@ -41,12 +41,16 @@ function getClientKey(request: Request): string {
 /**
  * Higher-order function that applies rate limiting to an API handler.
  * Returns 429 if the client exceeds the configured request limit.
+ * Supports route handlers with additional arguments (e.g. { params }).
  */
 export function withRateLimit(
-  handler: (request: Request) => Promise<NextResponse>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  handler: (...args: any[]) => Promise<Response>,
   rateLimiter = defaultRateLimiter
 ) {
-  return async (request: Request): Promise<NextResponse> => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return async (...args: any[]): Promise<Response> => {
+    const request = args[0] as Request;
     const clientKey = getClientKey(request);
     const result = rateLimiter.checkLimit(clientKey);
 
@@ -57,20 +61,23 @@ export function withRateLimit(
       });
     }
 
-    return handler(request);
+    return handler(...args);
   };
 }
 
 /**
  * Wraps an async handler with consistent error handling.
  * Catches AI provider errors (401/403) and returns structured responses.
+ * Supports route handlers with additional arguments (e.g. { params }).
  */
 export function withApiErrorHandler(
-  handler: (request: Request) => Promise<NextResponse>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  handler: (...args: any[]) => Promise<Response>
 ) {
-  return async (request: Request): Promise<NextResponse> => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return async (...args: any[]): Promise<Response> => {
     try {
-      return await handler(request);
+      return await handler(...args);
     } catch (error) {
       console.error("API error:", error);
 
